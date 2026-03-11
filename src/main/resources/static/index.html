@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPH - Sub Project Handler</title>
+    <meta name="description" content="Construction company sub-project management system for managing jobs, sub-contractors, items, and billing">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        <div class="auth-container">
+            <div class="auth-brand">
+                <div class="brand-icon">
+                    <span class="material-icons-outlined">construction</span>
+                </div>
+                <h1>SPH</h1>
+                <p>Sub Project Handler</p>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="login-form" class="auth-form">
+                <h2>Welcome Back</h2>
+                <p class="auth-subtitle">Sign in to your account</p>
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="Enter your email" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
+                </div>
+                <button id="login-btn" class="btn btn-primary btn-full" onclick="handleLogin()">
+                    <span>Sign In</span>
+                    <span class="material-icons-outlined">arrow_forward</span>
+                </button>
+                <p class="auth-switch">Don't have an account? <a href="#" onclick="showRegister()">Create Account</a></p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="auth-form hidden">
+                <h2>Create Account</h2>
+                <p class="auth-subtitle">Register your company</p>
+                <div class="form-section">
+                    <h3><span class="material-icons-outlined">business</span> Company Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-company-name">Company Name *</label>
+                            <input type="text" id="reg-company-name" placeholder="Company name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-company-reg">Registration No</label>
+                            <input type="text" id="reg-company-reg" placeholder="Registration number">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-company-phone">Phone</label>
+                            <input type="tel" id="reg-company-phone" placeholder="Phone number">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-company-email">Company Email</label>
+                            <input type="email" id="reg-company-email" placeholder="Company email">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-company-address">Address</label>
+                        <input type="text" id="reg-company-address" placeholder="Company address">
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h3><span class="material-icons-outlined">person</span> Admin Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-user-name">Full Name *</label>
+                            <input type="text" id="reg-user-name" placeholder="Your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-designation">Designation</label>
+                            <input type="text" id="reg-designation" placeholder="Your designation">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-email">Email *</label>
+                            <input type="email" id="reg-email" placeholder="Your email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">Password *</label>
+                            <input type="password" id="reg-password" placeholder="Create password" required>
+                        </div>
+                    </div>
+                </div>
+                <button id="register-btn" class="btn btn-primary btn-full" onclick="handleRegister()">
+                    <span>Create Account</span>
+                    <span class="material-icons-outlined">arrow_forward</span>
+                </button>
+                <p class="auth-switch">Already have an account? <a href="#" onclick="showLogin()">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app hidden">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon-sm">
+                    <span class="material-icons-outlined">construction</span>
+                </div>
+                <span class="brand-text">SPH</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+                    <span class="material-icons-outlined">dashboard</span>
+                    <span class="nav-text">Dashboard</span>
+                </li>
+                <li class="nav-item" data-page="jobs" id="nav-jobs" onclick="navigateTo('jobs')">
+                    <span class="material-icons-outlined">work</span>
+                    <span class="nav-text">Jobs</span>
+                </li>
+                <li class="nav-item" data-page="sub-contractors" id="nav-sub-contractors" onclick="navigateTo('sub-contractors')">
+                    <span class="material-icons-outlined">engineering</span>
+                    <span class="nav-text">Sub Contractors</span>
+                </li>
+                <li class="nav-item" data-page="items" id="nav-items" onclick="navigateTo('items')">
+                    <span class="material-icons-outlined">inventory_2</span>
+                    <span class="nav-text">Items</span>
+                </li>
+                <li class="nav-item" data-page="sub-bills" id="nav-sub-bills" onclick="navigateTo('sub-bills')">
+                    <span class="material-icons-outlined">receipt_long</span>
+                    <span class="nav-text">Sub Bills</span>
+                </li>
+                <li class="nav-item" data-page="users" id="nav-users" onclick="navigateTo('users')">
+                    <span class="material-icons-outlined">group</span>
+                    <span class="nav-text">Users</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="sidebar-user-info">
+                    <div class="user-avatar">P</div>
+                    <div class="user-details">
+                        <span class="user-name" id="sidebar-user-name">User</span>
+                        <span class="user-role" id="sidebar-user-role">Admin</span>
+                    </div>
+                </div>
+                <button class="btn-icon" onclick="handleLogout()" title="Logout">
+                    <span class="material-icons-outlined">logout</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="btn-icon sidebar-toggle" onclick="toggleSidebar()">
+                    <span class="material-icons-outlined">menu</span>
+                </button>
+                <h1 id="page-title" class="page-title">Dashboard</h1>
+                <div class="top-bar-actions">
+                    <span id="company-name-badge" class="company-badge"></span>
+                </div>
+            </header>
+
+            <div class="content-area" id="content-area">
+                <!-- Dynamic content loads here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modal -->
+    <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modal-title">Modal Title</h2>
+                <button class="btn-icon" onclick="closeModal()">
+                    <span class="material-icons-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic modal content -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/pages.js"></script>
+</body>
+</html>

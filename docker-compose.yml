@@ -1,0 +1,29 @@
+services:
+  db:
+    image: 'mysql:latest'
+    container_name: sph-db
+    environment:
+      - MYSQL_DATABASE=sph_db
+      - MYSQL_ROOT_PASSWORD=verysecret
+    ports:
+      - '3306:3306'
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      timeout: 20s
+      retries: 10
+
+  app:
+    build: .
+    image: pawan3040/sph:V0.0.1
+    container_name: sph-app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '8080:8080'
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/sph_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=verysecret
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    restart: always
