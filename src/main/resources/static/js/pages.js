@@ -22,7 +22,7 @@ function renderPage(page) {
 // ==========================================
 async function renderDashboard() {
     const area = document.getElementById('content-area');
-    let jobCount = 0, scCount = 0, itemCount = 0, userCount = 0;
+    let jobCount = 0, scCount = 0, itemCount = 0, userCount = 0, scs = [];
 
     try {
         if (hasPermission('JOBS', 'show')) {
@@ -33,8 +33,9 @@ async function renderDashboard() {
 
     try {
         if (hasPermission('SUB_CONTRACTORS', 'show')) {
-            const scs = await api.getSubContractors();
-            scCount = scs.data ? scs.data.length : 0;
+            const scRes = await api.getSubContractors();
+            scs = scRes.data || [];
+            scCount = scs.length;
         }
     } catch (e) { }
 
@@ -52,52 +53,158 @@ async function renderDashboard() {
         }
     } catch (e) { }
 
+    const todayDate = new Date().toISOString().split('T')[0];
+
     area.innerHTML = `
-        <div class="card-grid section">
-            <div class="stat-card">
-                <div class="stat-icon purple">
-                    <span class="material-icons-outlined">work</span>
-                </div>
-                <div class="stat-info">
-                    <h4>Active Jobs</h4>
-                    <div class="stat-value">${jobCount}</div>
+        <div class="welcome-banner">
+            <h2>Welcome, ${currentUser.name}!</h2>
+            <p>Manage your company's sub projects, users, and billing efficiently.</p>
+            <div class="date-time">
+                <div class="time" id="banner-time"></div>
+                <div class="date">${formatDate(new Date())}</div>
+            </div>
+        </div>
+
+        <div class="quick-stats">
+            <div class="qs-card">
+                <div class="qs-icon indigo"><span class="material-icons-outlined">work</span></div>
+                <div class="qs-body">
+                    <div class="qs-label">Active Jobs</div>
+                    <div class="qs-value">${jobCount}</div>
                 </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon cyan">
-                    <span class="material-icons-outlined">engineering</span>
-                </div>
-                <div class="stat-info">
-                    <h4>Sub Contractors</h4>
-                    <div class="stat-value">${scCount}</div>
+            <div class="qs-card">
+                <div class="qs-icon teal"><span class="material-icons-outlined">engineering</span></div>
+                <div class="qs-body">
+                    <div class="qs-label">Sub Contractors</div>
+                    <div class="qs-value">${scCount}</div>
                 </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon green">
-                    <span class="material-icons-outlined">inventory_2</span>
-                </div>
-                <div class="stat-info">
-                    <h4>Company Items</h4>
-                    <div class="stat-value">${itemCount}</div>
+            <div class="qs-card">
+                <div class="qs-icon emerald"><span class="material-icons-outlined">inventory_2</span></div>
+                <div class="qs-body">
+                    <div class="qs-label">Items</div>
+                    <div class="qs-value">${itemCount}</div>
                 </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon orange">
-                    <span class="material-icons-outlined">group</span>
-                </div>
-                <div class="stat-info">
-                    <h4>Users</h4>
-                    <div class="stat-value">${userCount}</div>
+            <div class="qs-card">
+                <div class="qs-icon amber"><span class="material-icons-outlined">group</span></div>
+                <div class="qs-body">
+                    <div class="qs-label">Users</div>
+                    <div class="qs-value">${userCount}</div>
                 </div>
             </div>
         </div>
-        <div class="card">
-            <div class="card-header">
-                <h3>Welcome, ${currentUser.name}!</h3>
+
+        <div class="home-search-section">
+            <h2>Sub-Bill Quick Search</h2>
+            <p>Search for a Sub Contractor to view their sub-bill for the current date (${formatDate(new Date())})</p>
+            
+            <div class="home-search-controls">
+                <div class="search-bar" style="max-width: 500px;">
+                    <span class="material-icons-outlined">search</span>
+                    <input type="text" id="home-sc-search" placeholder="Search by Sub Contractor Name..." onkeyup="filterHomeScBills()">
+                </div>
             </div>
-            <p class="text-muted">Use the sidebar to manage jobs, sub contractors, items, users, and generate sub bills.</p>
+
+            <div class="sc-bills-grid" id="home-sc-grid">
+                <!-- SC cards will go here -->
+            </div>
+            
+            <div id="home-bill-preview-container" style="display: none; margin-top: 2rem;"></div>
         </div>
     `;
+
+    setInterval(() => {
+        const timeEl = document.getElementById('banner-time');
+        if (timeEl) {
+            const now = new Date();
+            timeEl.innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+    }, 1000);
+    const timeEl = document.getElementById('banner-time');
+    if (timeEl) timeEl.innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+    window.homeScData = scs;
+    renderHomeScGrid(scs);
+}
+
+window.filterHomeScBills = function() {
+    const q = document.getElementById('home-sc-search').value.toLowerCase();
+    const filtered = (window.homeScData || []).filter(sc => 
+        (sc.name && sc.name.toLowerCase().includes(q)) || 
+        (sc.subContractorId && sc.subContractorId.toLowerCase().includes(q))
+    );
+    renderHomeScGrid(filtered);
+}
+
+function renderHomeScGrid(scList) {
+    const grid = document.getElementById('home-sc-grid');
+    if (!grid) return;
+    
+    if (scList.length === 0) {
+        grid.innerHTML = '<div class="text-muted" style="grid-column: 1/-1;">No Sub Contractors found matching your search.</div>';
+        return;
+    }
+
+    grid.innerHTML = scList.map(sc => `
+        <div class="sc-bill-card" onclick="previewHomeBill(${sc.id}, '${sc.name}')">
+            <div class="sc-bill-card-header">
+                <div>
+                    <h3>${sc.name}</h3>
+                    <div class="sc-bill-card-meta">${sc.subContractorId || '-'}</div>
+                </div>
+                <div class="sc-avatar">${sc.name.substring(0,2).toUpperCase()}</div>
+            </div>
+            <div class="sc-bill-amounts text-muted text-sm text-center" style="padding: 10px; background: rgba(0,0,0,0.03); border-radius: 6px;">
+                <span class="material-icons-outlined" style="font-size: 16px; vertical-align: middle;">receipt_long</span> Click to generate bill for today
+            </div>
+        </div>
+    `).join('');
+}
+
+window.previewHomeBill = async function(scId, scName) {
+    const container = document.getElementById('home-bill-preview-container');
+    const today = new Date().toISOString().split('T')[0];
+    
+    container.style.display = 'block';
+    container.innerHTML = '<div class="spinner"></div><p class="text-center text-muted">Generating bill for '+scName+'...</p>';
+    
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    
+    try {
+        const res = await api.previewBill(scId, today);
+        const bill = res.data;
+        
+        container.innerHTML = \`
+            <div class="bill-preview-card">
+                <div class="bill-header-bar">
+                    <h3>Sub Bill Preview: \${scName}</h3>
+                    <div class="bill-live-badge">Current Date & Time</div>
+                </div>
+                \${renderBillHtml(bill, false)}
+                
+                <div class="mt-3 flex justify-end gap-2">
+                    <button class="btn btn-secondary" onclick="document.getElementById('home-bill-preview-container').style.display='none'">Close</button>
+                    \${hasPermission('SUB_BILL', 'add') ? \`<button class="btn btn-primary" onclick="goToFinalizeBill(\${scId})">Go to Finalize <span class="material-icons-outlined">arrow_forward</span></button>\` : ''}
+                </div>
+            </div>
+        \`;
+    } catch (e) {
+        container.innerHTML = \`<div class="empty-state"><p class="text-danger">Failed to generate bill: \${e.message}</p></div>\`;
+    }
+}
+
+window.goToFinalizeBill = function(scId) {
+    navigateTo('sub-bills');
+    setTimeout(() => {
+        const select = document.getElementById('bill-sc');
+        if (select) {
+            select.value = scId;
+            document.getElementById('bill-end-date').value = new Date().toISOString().split('T')[0];
+            previewSubBill();
+        }
+    }, 500);
 }
 
 // ==========================================
